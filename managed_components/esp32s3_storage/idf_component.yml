@@ -1,0 +1,6 @@
+version: "0.1.0"
+description: "ESP32-S3 storage helpers: NVS init and commit-on-write wrappers, data partition find and erase"
+targets:
+  - esp32s3
+dependencies:
+  idf: ">=5.4"

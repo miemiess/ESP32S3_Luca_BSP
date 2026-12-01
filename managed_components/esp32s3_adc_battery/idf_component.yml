@@ -1,0 +1,6 @@
+version: "0.1.0"
+description: "ESP32-S3 ADC battery voltage: calibrated oneshot, trimmed mean, divider scaling"
+targets:
+  - esp32s3
+dependencies:
+  idf: ">=5.4"

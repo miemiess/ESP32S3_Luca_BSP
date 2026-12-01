@@ -1,0 +1,6 @@
+version: "0.1.0"
+description: "ESP32-S3 GPIO key group with raw read and a pin-independent debouncer"
+targets:
+  - esp32s3
+dependencies:
+  idf: ">=5.4"
