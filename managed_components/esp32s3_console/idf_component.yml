@@ -1,4 +1,4 @@
-version: "0.1.0"
+version: "0.2.0"
 description: "ESP32-S3 USB Serial/JTAG console: line input and a command table with built-in help"
 targets:
   - esp32s3

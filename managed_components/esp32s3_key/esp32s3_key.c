@@ -3,11 +3,48 @@
 #include <stdlib.h>
 #include "driver/gpio.h"
 #include "driver/rtc_io.h"
+#include "esp_attr.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 
 struct esp32s3_key {
     esp32s3_key_pin_t pins[ESP32S3_KEY_MAX];
     int count;
+    SemaphoreHandle_t pressed;      /* wait_press 第一次调用时创建；ISR 给出 */
 };
+
+/* 电平中断：只要键按住就会一直触发，所以进来先关掉全部按键中断，由等待的任务处理 */
+static void IRAM_ATTR key_isr(void *arg)
+{
+    struct esp32s3_key *keys = arg;
+    for (int i = 0; i < keys->count; ++i) gpio_intr_disable(keys->pins[i].gpio);
+    BaseType_t woken = pdFALSE;
+    xSemaphoreGiveFromISR(keys->pressed, &woken);
+    if (woken) portYIELD_FROM_ISR();
+}
+
+static void key_intr_disable_all(struct esp32s3_key *keys)
+{
+    for (int i = 0; i < keys->count; ++i) gpio_intr_disable(keys->pins[i].gpio);
+}
+
+static esp_err_t key_isr_setup(struct esp32s3_key *keys)
+{
+    keys->pressed = xSemaphoreCreateBinary();
+    if (!keys->pressed) return ESP_ERR_NO_MEM;
+    esp_err_t ret = gpio_install_isr_service(0);
+    if (ret == ESP_ERR_INVALID_STATE) ret = ESP_OK;     /* 别的组件已安装 */
+    for (int i = 0; ret == ESP_OK && i < keys->count; ++i) {
+        gpio_intr_disable(keys->pins[i].gpio);
+        ret = gpio_isr_handler_add(keys->pins[i].gpio, key_isr, keys);
+    }
+    if (ret != ESP_OK) {
+        for (int i = 0; i < keys->count; ++i) gpio_isr_handler_remove(keys->pins[i].gpio);
+        vSemaphoreDelete(keys->pressed);
+        keys->pressed = NULL;
+    }
+    return ret;
+}
 
 esp_err_t esp32s3_key_new(const esp32s3_key_config_t *config, esp32s3_key_handle_t *out)
 {
@@ -43,6 +80,11 @@ esp_err_t esp32s3_key_new(const esp32s3_key_config_t *config, esp32s3_key_handle
 esp_err_t esp32s3_key_del(esp32s3_key_handle_t keys)
 {
     if (!keys) return ESP_ERR_INVALID_ARG;
+    if (keys->pressed) {
+        key_intr_disable_all(keys);
+        for (int i = 0; i < keys->count; ++i) gpio_isr_handler_remove(keys->pins[i].gpio);
+        vSemaphoreDelete(keys->pressed);
+    }
     for (int i = 0; i < keys->count; ++i) gpio_reset_pin(keys->pins[i].gpio);
     free(keys);
     return ESP_OK;
@@ -62,6 +104,25 @@ uint64_t esp32s3_key_gpio_mask(esp32s3_key_handle_t keys)
     uint64_t mask = 0;
     for (int i = 0; i < keys->count; ++i) mask |= 1ULL << keys->pins[i].gpio;
     return mask;
+}
+
+bool esp32s3_key_wait_press(esp32s3_key_handle_t keys, int timeout_ms)
+{
+    if (!keys) return false;
+    if (esp32s3_key_read(keys)) return true;
+    if (!keys->pressed && key_isr_setup(keys) != ESP_OK) return false;
+
+    xSemaphoreTake(keys->pressed, 0);       /* 清掉上一次遗留的信号 */
+    for (int i = 0; i < keys->count; ++i) {
+        const esp32s3_key_pin_t *pin = &keys->pins[i];
+        gpio_set_intr_type(pin->gpio, pin->active_level ? GPIO_INTR_HIGH_LEVEL : GPIO_INTR_LOW_LEVEL);
+        gpio_intr_enable(pin->gpio);
+    }
+    /* 开中断之前刚好按下的情况，电平中断开启后会立即触发，不会漏 */
+    const TickType_t ticks = timeout_ms < 0 ? portMAX_DELAY : pdMS_TO_TICKS(timeout_ms);
+    xSemaphoreTake(keys->pressed, ticks);
+    key_intr_disable_all(keys);
+    return esp32s3_key_read(keys) != 0;
 }
 
 void esp32s3_key_debounce_init(esp32s3_key_debounce_t *d, uint32_t initial, uint32_t poll_ms,

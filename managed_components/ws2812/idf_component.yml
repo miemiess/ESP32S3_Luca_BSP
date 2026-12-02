@@ -1,4 +1,4 @@
-version: "0.1.0"
+version: "0.2.0"
 description: "WS2812 / WS2812B addressable RGB LED driver on ESP32-S3 RMT, with brightness limit"
 targets:
   - esp32s3

@@ -31,7 +31,7 @@ idf.py -C workspace build
 | [max98357a](managed_components/max98357a/) | MAX98357A I2S 功放 |
 | [ws2812](managed_components/ws2812/) | WS2812 / WS2812B RGB 灯 |
 
-初始组件取自 LuckyLink 工程已解析的 `miemiess/esp32s3-bsp` v0.1.0。各组件目录内的 README 提供接口与接线示例。
+组件与 `miemiess/esp32s3-bsp` v0.2.0 同步（2026-12-02，新增浅睡低功耗，见 esp32s3_power 和 esp32s3_key 的 README）。各组件目录内的 README 提供接口与接线示例。
 
 ## 在其他工程中复用
 

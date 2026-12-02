@@ -1,4 +1,4 @@
-version: "0.1.0"
+version: "0.2.0"
 description: "TDK InvenSense ICS-43434 I2S MEMS microphone on ESP32-S3: mono PCM16 read with decimation and gain"
 targets:
   - esp32s3

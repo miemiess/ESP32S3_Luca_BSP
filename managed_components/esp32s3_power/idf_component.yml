@@ -1,5 +1,5 @@
-version: "0.1.0"
-description: "ESP32-S3 power helpers: deep sleep with EXT1/timer wakeup, wakeup cause, restart, flash size"
+version: "0.2.0"
+description: "ESP32-S3 power helpers: deep sleep, automatic and manual light sleep, wake locks, wakeup cause, restart, flash size"
 targets:
   - esp32s3
 dependencies:

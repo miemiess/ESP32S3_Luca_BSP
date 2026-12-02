@@ -1,4 +1,4 @@
-version: "0.1.0"
+version: "0.2.0"
 description: "Maxim MAX98357A I2S class-D amplifier on ESP32-S3: mono PCM16 playback, software volume, SD_MODE shutdown"
 targets:
   - esp32s3

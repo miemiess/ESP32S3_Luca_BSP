@@ -1,4 +1,4 @@
-version: "0.1.0"
+version: "0.2.0"
 description: "Hardware-independent helpers: time, CRC32, color effects, PCM processing, common macros"
 targets:
   - esp32s3
