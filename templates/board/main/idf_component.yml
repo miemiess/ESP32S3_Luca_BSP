@@ -1,0 +1,7 @@
+# 业务层直接用到、但 bsp_board 没有引入的组件写在这里，例如：
+dependencies:
+  idf: ">=5.4"
+  bsp_common:
+    git: https://github.com/miemiess/ESP32S3_Luca_BSP.git
+    path: managed_components/bsp_common
+    version: v0.2.0

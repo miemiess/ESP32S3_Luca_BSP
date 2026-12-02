@@ -1,0 +1,15 @@
+# bsp_board 用到的 ESP32S3_Luca_BSP 组件；版本和 main/idf_component.yml 保持一致
+dependencies:
+  idf: ">=5.4"
+  esp32s3_key:
+    git: https://github.com/miemiess/ESP32S3_Luca_BSP.git
+    path: managed_components/esp32s3_key
+    version: v0.2.0
+  esp32s3_led:
+    git: https://github.com/miemiess/ESP32S3_Luca_BSP.git
+    path: managed_components/esp32s3_led
+    version: v0.2.0
+  ws2812:
+    git: https://github.com/miemiess/ESP32S3_Luca_BSP.git
+    path: managed_components/ws2812
+    version: v0.2.0
